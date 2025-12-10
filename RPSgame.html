@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<style>
+    body{
+        background-color: rgb(247, 243, 243);
+    }
+        
+    *{
+    margin: 0;
+    padding: 0;
+    text-align: center;
+    }
+    h1{
+        background-color: black;
+        color: white;
+        height: 70px;
+        line-height: 70px;
+    }
+    .img{
+        width: 150px;
+        height: 150px;
+        border-radius: 50%;
+        object-fit: cover;
+        box-shadow: 0px 0px 5px 5px rgb(96, 94, 94);
+
+    }
+    .gif{
+        
+        margin-top: 100px;
+        display: flex;
+        justify-content: center;
+        gap: 300px;
+        height: 170px;
+    }
+    .uimg{
+        height: 100px;
+        width: 150px;
+        animation: userSpin 0.9s infinite;
+        animation-play-state: paused;
+
+        
+    }
+    @keyframes userSpin{
+        50%{
+            transform: rotate(20deg);
+        }
+    }
+    .cpuimg{
+        height: 100px;
+        width: 150px;
+        transform: rotateY(180deg);
+        animation: cpuSpin 0.9s infinite;
+        animation-play-state: paused;
+    }
+    @keyframes cpuSpin{
+        50%{
+            transform: rotateY(180deg) rotate(20deg);
+        }
+    }
+    
+    .choices{
+        display: flex;
+        justify-content: center;
+        margin-top: 50px;
+        align-items: center;
+        gap: 20px;
+    }
+    .choice{
+        height: 165px;
+        width: 165px;
+        border-radius: 50%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+    .choice:hover{
+        cursor: pointer;
+        background-color: black;
+        box-shadow: white 0px 0px 10px 10px;
+    }
+
+    .score-board{
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin-top: 50px;
+        gap: 150px;
+        font-size: 40px;
+    }
+    #uscore,
+    #cscore{
+        font-size: 90px;
+    }
+    .msg{
+        margin-top: 50px;
+        font-size: 30px;
+        background-color: black;
+        display: inline-block;
+        color: white;
+        padding: 10px;
+        border-radius: 20px;
+
+    }
+
+</style>
+<body>
+    <h1>Rock Paper scissors</h1>
+    <div class="gif">
+        <div  class="ugif"><img class="uimg" src="rock1.png">
+
+        </div>
+        <div class="ugif"><img class="cpuimg" src="rock1.png">
+        </div>
+    </div>
+
+    <div class="choices">
+        <div class="choice" id="rock">
+            <img class="img" src="rock.png" alt="">
+        </div>
+        <div class="choice" id="paper">
+            <img class="img" src="paper.png" alt="">
+        </div>
+        <div class="choice" id="scissors">
+            <img class="img" src="scissors.png" alt="">
+        </div>
+    </div>
+    <div class="score-board">
+        <div class="score">
+            <p id="uscore">0</p>
+            <p>YOU</p>
+        </div>
+            <div class="score">
+                <p id="cscore">0</p>
+                <p>OPPONENT</p>
+            </div>
+    </div>
+    <div class="msg">
+        <p>Play your move</p>
+    </div>
+    <script>
+
+        let uscore = 0;
+        let cscore = 0;
+
+        
+        const choices = document.querySelectorAll('.choice');
+        const msg = document.querySelector('.msg');
+        const uscore_span = document.getElementById('uscore');
+        const cscore_span = document.getElementById('cscore');
+        const userResult = document.querySelector('.ugif .uimg');
+        const cpuResult = document.querySelector('.ugif .cpuimg');
+        
+
+        const genCompChoice = () => {
+            const compChoices = ['rock', 'paper', 'scissors'];
+            const compChoice = Math.floor(Math.random() * 3);
+            return compChoices[compChoice];
+        }
+
+        const drawGame = () => {
+            console.log("draw");
+            msg.innerHTML = "Game is a draw! Play again!";
+            msg.style.backgroundColor = "black";
+        }
+
+        const showWinner = (userWins, userChoice, compChoice) => {
+            if (userWins) {
+                uscore++;
+                uscore_span.innerHTML = uscore;
+                console.log("You win!");
+                msg.innerHTML = `You win! Your ${userChoice} beats ${compChoice}`;
+                msg.style.backgroundColor = "green";
+            } else {
+                cscore++;
+                cscore_span.innerHTML = cscore;
+                console.log("You lose!");
+                msg.innerHTML = `You lose! Your ${userChoice} loses to ${compChoice}`;
+                msg.style.backgroundColor = "red";
+            }
+        }
+
+        const playGame = (userChoice) => {
+            console.log("user choice = ", userChoice);
+            const compChoice = genCompChoice();
+            console.log("comp choice = ", compChoice);
+
+            userResult.src = "rock1.png";
+            cpuResult.src = "rock1.png";
+            msg.innerHTML = "Choosing, Please wait...";
+
+            userResult.style.animationPlayState = 'running';
+            cpuResult.style.animationPlayState = 'running';
+
+            setTimeout(() => {
+                userResult.src = `${userChoice}1.png`;
+                cpuResult.src = `${compChoice}1.png`;
+                
+
+            if (userChoice === compChoice) {
+                drawGame();
+            } else {
+                let userWins = true;
+                if (userChoice === 'rock') {
+                    userWins = compChoice === 'paper' ? false : true;
+                } else if (userChoice === 'paper') {
+                    userWins = compChoice === 'scissors' ? false : true;
+                } else {
+                    userWins = compChoice === 'rock' ? false : true;
+                }
+                showWinner(userWins, userChoice, compChoice);
+            }
+
+            userResult.style.animationPlayState = 'paused';
+            cpuResult.style.animationPlayState = 'paused';
+
+            userResult.style.transform = 'rotate(0deg)';
+            cpuResult.style.transform = 'rotateY(180deg)';
+
+        }, 2000);
+    }
+
+        choices.forEach(choice => {
+            choice.addEventListener('click', () => {
+                const userChoice = choice.getAttribute('id');
+                playGame(userChoice);
+            });
+        });
+</script>
+</body>
+</html>
